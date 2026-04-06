@@ -1,0 +1,50 @@
+{
+  "happyPathMarketBuy": {
+    "symbol": "AAPL",
+    "side": "BUY",
+    "type": "MARKET",
+    "amount": 100.00,
+    "currency": "USD",
+    "expectedStatus": "FILLED"
+  },
+  "happyPathAmoBuy": {
+    "symbol": "TSLA",
+    "side": "BUY",
+    "type": "AMO",
+    "amount": 200.00,
+    "currency": "USD",
+    "expectedStatus": "PLACED"
+  },
+  "fractionalQuantityBuy": {
+    "symbol": "AMZN",
+    "side": "BUY",
+    "type": "MARKET",
+    "quantity": 0.123,
+    "currency": "USD",
+    "expectedStatus": "FILLED"
+  },
+  "belowMinimumAmount": {
+    "symbol": "AAPL",
+    "side": "BUY",
+    "type": "MARKET",
+    "amount": 0.001,
+    "currency": "USD",
+    "expectedStatus": "REJECTED"
+  },
+  "inrAmountBuy": {
+    "symbol": "GOOGL",
+    "side": "BUY",
+    "type": "MARKET",
+    "amount": 5000.00,
+    "currency": "INR",
+    "expectedStatus": "FILLED"
+  },
+  "insufficientFundsBuy": {
+    "symbol": "AAPL",
+    "side": "BUY",
+    "type": "MARKET",
+    "amount": 999999.00,
+    "currency": "USD",
+    "expectedStatus": "REJECTED"
+  }
+}

@@ -1,0 +1,58 @@
+name: Feature Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_tag:
+        description: "TestNG group tag to execute (e.g., buy, sell, onboarding, payments)"
+        required: true
+        default: "smoke"
+      environment:
+        description: "Target environment"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+
+jobs:
+  feature:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ vars.JAVA_VERSION }}
+          distribution: temurin
+
+      - name: Cache Maven dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: ${{ runner.os }}-maven-
+
+      - name: Install Playwright browsers
+        run: mvn exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install --with-deps chromium"
+
+      - name: Run feature tests [${{ inputs.test_tag }}]
+        run: mvn test -Dgroups="${{ inputs.test_tag }}" -Denv=${{ inputs.environment }} -B
+        env:
+          BASE_URL: ${{ vars.TEST_ENV_BASE_URL }}
+
+      - name: Generate Allure Report
+        if: always()
+        uses: simple-elf/allure-report-action@v1.7
+        with:
+          allure_results: target/allure-results
+
+      - name: Upload Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: feature-${{ inputs.test_tag }}-report
+          path: allure-report/

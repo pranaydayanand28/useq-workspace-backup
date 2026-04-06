@@ -1,0 +1,18 @@
+# ================================================
+# USEQ Test Automation - Code Ownership Rules
+# Repository: useq-sc-automation
+# ================================================
+
+# Tier 1: System Integrity (CI/CD & Governance)
+.github/                    @smallcase/sitakantarath
+pom.xml                     @smallcase/sitakantarath
+
+# Tier 2: Framework Code (Core Infrastructure)
+src/main/                   @smallcase/sitakantarath
+config/                     @smallcase/sitakantarath
+
+# Tier 3: Test Code (Feature & Regression Tests)
+src/test/                   @smallcase/qa-and-testing
+
+# Tier 4: Test Data
+src/test/resources/testdata/ @smallcase/qa-and-testing

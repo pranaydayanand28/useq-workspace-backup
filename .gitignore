@@ -1,0 +1,33 @@
+# Build output
+target/
+build/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+.project
+.classpath
+.settings/
+
+# Maven
+*.log
+dependency-reduced-pom.xml
+
+# Allure
+allure-results/
+allure-report/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment secrets
+config/local.properties
+*.env
+
+# Playwright
+playwright/.cache/
+test-results/
