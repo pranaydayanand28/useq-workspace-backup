@@ -81,4 +81,58 @@ public class PlatformApiClient {
                 .header("Authorization", "Bearer " + authToken)
                 .get(PlatformEndpoints.MARKET_STATUS);
     }
+
+    public Response cancelOrder(String orderId) {
+        return given()
+                .spec(ApiConfig.platformSpec())
+                .header("Authorization", "Bearer " + authToken)
+                .pathParam("orderId", orderId)
+                .post(PlatformEndpoints.CANCEL_ORDER);
+    }
+
+    public Response getOrderHistory() {
+        return given()
+                .spec(ApiConfig.platformSpec())
+                .header("Authorization", "Bearer " + authToken)
+                .get(PlatformEndpoints.ORDER_HISTORY);
+    }
+
+    public Response getTransactionId() {
+        return given()
+                .spec(ApiConfig.platformSpec())
+                .header("Authorization", "Bearer " + authToken)
+                .get(PlatformEndpoints.TRANSACTION_ID);
+    }
+
+    public Response addFunds(double amountInr) {
+        return given()
+                .spec(ApiConfig.platformSpec())
+                .header("Authorization", "Bearer " + authToken)
+                .body("{\"amount\": " + amountInr + ", \"currency\": \"INR\"}")
+                .post(PlatformEndpoints.ADD_FUNDS);
+    }
+
+    public Response withdrawFunds(double amountUsd) {
+        return given()
+                .spec(ApiConfig.platformSpec())
+                .header("Authorization", "Bearer " + authToken)
+                .body("{\"amount\": " + amountUsd + ", \"currency\": \"USD\"}")
+                .post(PlatformEndpoints.WITHDRAW_FUNDS);
+    }
+
+    public Response placeBatchOrder(Object batchOrderRequest) {
+        return given()
+                .spec(ApiConfig.platformSpec())
+                .header("Authorization", "Bearer " + authToken)
+                .body(batchOrderRequest)
+                .post(PlatformEndpoints.BATCH_ORDER);
+    }
+
+    public Response getBatchOrderStatus(String batchId) {
+        return given()
+                .spec(ApiConfig.platformSpec())
+                .header("Authorization", "Bearer " + authToken)
+                .pathParam("batchId", batchId)
+                .get(PlatformEndpoints.BATCH_ORDER_STATUS);
+    }
 }

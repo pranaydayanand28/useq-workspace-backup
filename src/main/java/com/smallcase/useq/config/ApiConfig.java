@@ -1,8 +1,7 @@
 package com.smallcase.useq.config;
 
-import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
-import io.restassured.filter.log.LogFilter;
+import io.restassured.filter.log.ErrorLoggingFilter;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 
@@ -12,7 +11,7 @@ public class ApiConfig {
         return new RequestSpecBuilder()
                 .setBaseUri(EnvConfig.getInstance().getPlatformApiUrl())
                 .setContentType(ContentType.JSON)
-                .addFilter(new LogFilter())
+                .addFilter(new ErrorLoggingFilter())
                 .build();
     }
 
@@ -20,7 +19,7 @@ public class ApiConfig {
         return new RequestSpecBuilder()
                 .setBaseUri(EnvConfig.getInstance().getTtApiUrl())
                 .setContentType(ContentType.JSON)
-                .addFilter(new LogFilter())
+                .addFilter(new ErrorLoggingFilter())
                 .build();
     }
 }

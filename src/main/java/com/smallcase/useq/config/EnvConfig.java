@@ -54,4 +54,8 @@ public class EnvConfig {
     public boolean isMarketHoursOverride() {
         return Boolean.parseBoolean(get("market.hours.override"));
     }
+
+    public String getTestOtp() {
+        return get("test.otp");
+    }
 }
