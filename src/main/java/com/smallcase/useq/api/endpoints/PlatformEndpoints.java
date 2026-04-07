@@ -16,4 +16,8 @@ public class PlatformEndpoints {
     public static final String WALLET_BALANCE = "/api/v1/use/wallet/balance";
     public static final String MARKET_STATUS = "/api/v1/use/market/status";
     public static final String TRANSACTION_ID = "/api/v1/use/orders/transaction-id";
+    public static final String BATCH_ORDER = "/api/v1/use/orders/batch";
+    public static final String BATCH_ORDER_STATUS = "/api/v1/use/orders/batch/{batchId}/status";
+    public static final String AUTH_SEND_OTP = "/api/v1/auth/otp/send";
+    public static final String AUTH_VERIFY_OTP = "/api/v1/auth/otp/verify";
 }
