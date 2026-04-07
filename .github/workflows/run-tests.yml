@@ -1,0 +1,142 @@
+name: Run Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_type:
+        description: "Type of tests to run"
+        required: true
+        default: "api"
+        type: choice
+        options:
+          - api
+          - ui
+          - both
+      test_tag:
+        description: "TestNG group tag (e.g. smoke, regression, buy, sell, onboarding, payments, orders, wallet, market, smt, amo, portfolio)"
+        required: false
+        default: "smoke"
+      environment:
+        description: "Target environment"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+      headless:
+        description: "Run browser in headless mode (UI tests only)"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+jobs:
+  api-tests:
+    if: ${{ inputs.test_type == 'api' || inputs.test_type == 'both' }}
+    name: API Tests [${{ inputs.test_tag }}] on ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ vars.JAVA_VERSION }}
+          distribution: temurin
+
+      - name: Cache Maven dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: ${{ runner.os }}-maven-
+
+      - name: Run API tests
+        run: mvn test -Dgroups="${{ inputs.test_tag }},api" -Denv=${{ inputs.environment }} -B
+        env:
+          PLATFORM_API_BASE_URL: ${{ vars.PLATFORM_API_BASE_URL }}
+          TT_API_BASE_URL: ${{ vars.TT_API_BASE_URL }}
+          TEST_OTP: ${{ secrets.TEST_OTP }}
+
+      - name: Generate Allure Report
+        if: always()
+        uses: simple-elf/allure-report-action@v1.7
+        with:
+          allure_results: target/allure-results
+
+      - name: Upload API Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-report-${{ inputs.test_tag }}-${{ inputs.environment }}
+          path: allure-report/
+
+      - name: Notify Slack on failure
+        if: failure()
+        uses: slackapi/slack-github-action@v1.25.0
+        with:
+          channel-id: ${{ vars.CHANNEL_ID }}
+          slack-message: "API Tests FAILED [${{ inputs.test_tag }}] on ${{ inputs.environment }} — ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+
+  ui-tests:
+    if: ${{ inputs.test_type == 'ui' || inputs.test_type == 'both' }}
+    name: UI Tests [${{ inputs.test_tag }}] on ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ vars.JAVA_VERSION }}
+          distribution: temurin
+
+      - name: Cache Maven dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: ${{ runner.os }}-maven-
+
+      - name: Install Playwright browsers
+        run: mvn exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install --with-deps chromium"
+
+      - name: Run UI tests
+        run: mvn test -Dgroups="${{ inputs.test_tag }},ui" -Denv=${{ inputs.environment }} -Dbrowser.headless=${{ inputs.headless }} -B
+        env:
+          BASE_URL: ${{ vars.TEST_ENV_BASE_URL }}
+          PLATFORM_API_BASE_URL: ${{ vars.PLATFORM_API_BASE_URL }}
+          TEST_OTP: ${{ secrets.TEST_OTP }}
+
+      - name: Generate Allure Report
+        if: always()
+        uses: simple-elf/allure-report-action@v1.7
+        with:
+          allure_results: target/allure-results
+
+      - name: Upload UI Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-report-${{ inputs.test_tag }}-${{ inputs.environment }}
+          path: allure-report/
+
+      - name: Notify Slack on failure
+        if: failure()
+        uses: slackapi/slack-github-action@v1.25.0
+        with:
+          channel-id: ${{ vars.CHANNEL_ID }}
+          slack-message: "UI Tests FAILED [${{ inputs.test_tag }}] on ${{ inputs.environment }} — ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
