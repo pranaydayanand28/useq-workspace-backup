@@ -1,0 +1,76 @@
+name: UI Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_tag:
+        description: "TestNG group tag (e.g., ui, buy, sell, onboarding, payments, portfolio, amo, smt)"
+        required: false
+        default: "ui"
+      environment:
+        description: "Target environment"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+  push:
+    branches: [development]
+    paths:
+      - "src/main/java/com/smallcase/useq/pages/**"
+      - "src/test/java/com/smallcase/useq/ui/**"
+
+jobs:
+  ui-tests:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'staging' }}
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ vars.JAVA_VERSION }}
+          distribution: temurin
+
+      - name: Cache Maven dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: ${{ runner.os }}-maven-
+
+      - name: Install Playwright browsers
+        run: mvn exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install --with-deps chromium"
+
+      - name: Run UI tests [${{ inputs.test_tag || 'ui' }}]
+        run: mvn test -Dgroups="${{ inputs.test_tag || 'ui' }}" -Denv=${{ inputs.environment || 'staging' }} -B
+        env:
+          BASE_URL: ${{ vars.TEST_ENV_BASE_URL }}
+          PLATFORM_API_BASE_URL: ${{ vars.PLATFORM_API_BASE_URL }}
+          TEST_OTP: ${{ secrets.TEST_OTP }}
+
+      - name: Generate Allure Report
+        if: always()
+        uses: simple-elf/allure-report-action@v1.7
+        with:
+          allure_results: target/allure-results
+
+      - name: Upload Allure Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-${{ inputs.test_tag || 'ui' }}-report
+          path: allure-report/
+
+      - name: Notify Slack on failure
+        if: failure()
+        uses: slackapi/slack-github-action@v1.25.0
+        with:
+          channel-id: ${{ vars.CHANNEL_ID }}
+          slack-message: "UI Tests FAILED on ${{ github.ref_name }} [tag=${{ inputs.test_tag || 'ui' }}] — ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
