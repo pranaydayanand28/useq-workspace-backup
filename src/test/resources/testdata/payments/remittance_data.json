@@ -1,0 +1,39 @@
+{
+  "addFundsHappyPath": {
+    "amountInr": 50000,
+    "expectedTcs": 0,
+    "tcsThreshold": 700000,
+    "description": "Below TCS threshold — no TCS applicable"
+  },
+  "addFundsWithTcs": {
+    "amountInr": 1200000,
+    "expectedTcsRate": 0.20,
+    "taxableAmount": 500000,
+    "expectedTcs": 100000,
+    "tcsThreshold": 700000,
+    "description": "Above TCS threshold — 20% TCS on amount exceeding 7L"
+  },
+  "addFundsAtThreshold": {
+    "amountInr": 700000,
+    "expectedTcs": 0,
+    "tcsThreshold": 700000,
+    "description": "Exactly at TCS threshold — no TCS applicable"
+  },
+  "addFundsRevisedThreshold": {
+    "amountInr": 1100000,
+    "expectedTcsRate": 0.20,
+    "taxableAmount": 100000,
+    "expectedTcs": 20000,
+    "tcsThreshold": 1000000,
+    "description": "Revised threshold (10L effective July 2025) — 20% TCS on amount exceeding 10L"
+  },
+  "withdrawalHappyPath": {
+    "amountUsd": 100.00,
+    "description": "Standard withdrawal within available balance"
+  },
+  "withdrawalExceedsBalance": {
+    "amountUsd": 999999.00,
+    "expectedError": true,
+    "description": "Withdrawal exceeding available wallet balance"
+  }
+}

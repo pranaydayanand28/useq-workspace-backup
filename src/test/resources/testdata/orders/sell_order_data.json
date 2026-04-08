@@ -1,0 +1,42 @@
+{
+  "fullSellMarket": {
+    "symbol": "AAPL",
+    "side": "SELL",
+    "type": "MARKET",
+    "sellAll": true,
+    "currency": "USD",
+    "expectedStatus": "FILLED"
+  },
+  "partialSellByQuantity": {
+    "symbol": "TSLA",
+    "side": "SELL",
+    "type": "MARKET",
+    "quantity": 0.5,
+    "currency": "USD",
+    "expectedStatus": "FILLED"
+  },
+  "partialSellByAmount": {
+    "symbol": "AMZN",
+    "side": "SELL",
+    "type": "MARKET",
+    "amount": 50.00,
+    "currency": "USD",
+    "expectedStatus": "FILLED"
+  },
+  "sellNoHoldings": {
+    "symbol": "NFLX",
+    "side": "SELL",
+    "type": "MARKET",
+    "quantity": 1.0,
+    "currency": "USD",
+    "expectedStatus": "REJECTED"
+  },
+  "sellFractionalQuantity": {
+    "symbol": "AAPL",
+    "side": "SELL",
+    "type": "MARKET",
+    "quantity": 0.25,
+    "currency": "USD",
+    "expectedStatus": "FILLED"
+  }
+}
